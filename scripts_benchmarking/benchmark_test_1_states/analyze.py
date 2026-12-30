@@ -39,7 +39,7 @@ def main(output):
  pd.DataFrame(coverage).to_csv(output/'method_coverage.csv',index=False)
  M[M.Panel.eq('common')].groupby(['Dataset','Method']).agg(N_contexts=('Context','size'),median_NAE=('NAE','median'),median_MAE=('MAE','median'),median_Spearman=('Spearman_rho','median')).reset_index().to_csv(output/'descriptive_summary.csv',index=False)
  (output/'source_manifest.json').write_text(json.dumps({str(q.relative_to(ROOT)):hashlib.sha256(q.read_bytes()).hexdigest() for q in [P/'state_estimates.csv',ROOT/'inputs/b1/state_reaction_level.csv']},indent=2)+'\n')
- (output/'report.md').write_text('# Benchmark Test 1 — state fluxes: предсказанные потоки против 13C-MFA\n\nТолько tINIT+pFBA. Исходные состояния, единицы, маппинг, исключения и функция metrics сохранены. Основная панель — доступные tINIT+pFBA индикаторы (прежняя method_maximal); legacy_common сохраняет прежнее пересечение с исключёнными методами только для сверки. Все прежние метрики tINIT+pFBA воспроизводятся на тех же панелях. Нет парных delta-v, сравнительных Cr/FC, новых оптимизаций или тестов превосходства.\n')
+ (output/'report.md').write_text('# Benchmark 1 · State fluxes against ¹³C-MFA\n\nThe main panel uses all available tINIT+pFBA indicators. The legacy_common panel retains the original intersection with other methods for verification. Both panels preserve states, units, mappings, exclusions and metrics. The analysis uses saved predictions and evaluates state fluxes only.\n')
  from plot import main as render
  render(output)
 

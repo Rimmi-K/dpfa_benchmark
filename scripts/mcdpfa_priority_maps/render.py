@@ -91,27 +91,19 @@ def render_case(case, target, config, db):
 def write_index(output, rows):
     pd.DataFrame(rows).to_csv(output / "summary.csv", index=False)
     lines = [
-        "# Карты mc-DPFA для main_init", "",
-        "**Linking** — основной приоритетный список. Метаболит проходит пороги оборота как минимум "
-        "в двух отображаемых группах путей с разными наборами информативных DRF-реакций.",
-        "",
-        "**Candidate** показывает все метаболиты, прошедшие пороги оборота хотя бы в одном пути. "
-        "Слева **Linking** из списка Linking, справа — **Other candidates**. В каждом блоке "
-        "сначала идут профили с преобладающим положительным $C_{m,P}^{\\mathrm{adj}}$, затем с отрицательным. "
-        "Внутри этих групп порядок определяется первым путём, в котором пройдены пороги.", "",
-        "Панель mc-DPFA показывает только пути, где есть хотя бы одна численная оценка $C_{m,P}^{\\mathrm{adj}}$. "
-        "Определённые нулевые значения отображаются.", "",
-        "Метаболиты с одинаковым профилем $C_{m,P}^{\\mathrm{adj}}$ по всем показанным путям, включая пустые "
-        "ячейки, делят одну колонку внутри своего блока. Имена перечислены под ней. На карте "
-        "Candidate рамкой отмечены ячейки, в которых пороги прошли все метаболиты колонки. "
-        "Знак † означает, что пороги прошла часть метаболитов. Знак ‡ отмечает один и тот же "
-        "набор информативных DRF-реакций в нескольких путях для данного метаболита. "
-        "На отдельной карте Linking прохождение порогов выделено жирным. "
-        "Поимённый список, исходные значения и повторяющиеся наборы реакций сохранены в cells.csv "
-        "рядом с каждой картой.", "",
-        "Использованы сохранённые результаты main_init_drf_marked. Для панелей A и B "
-        "сохранены исходные DRF, порядок путей, подписи реакций и отметки вложенности.", "",
-        "| Контраст | Linking / Candidate, метаболиты | Linking / Candidate, колонки | Карты | Общие панели |",
+        "# mc-DPFA maps for main_init", "",
+        "**Linking** metabolites pass turnover thresholds in at least two displayed pathway groups "
+        "with distinct sets of informative DRF reactions.", "",
+        "**Candidate** metabolites pass the thresholds in at least one pathway. Linking metabolites "
+        "appear on the left and other candidates on the right. Within each block, predominantly "
+        "positive profiles precede negative ones. The first passing pathway determines the order within each group.", "",
+        "Only pathways with at least one numeric $C_{m,P}^{\\mathrm{adj}}$ appear, including defined zeros. "
+        "Identical profiles, including missing cells, share a column within a block. Names appear below it.", "",
+        "On Candidate maps, a border marks cells where all metabolites pass and † marks partial matches. "
+        "The ‡ symbol marks repeated informative reaction sets across pathways for a metabolite. "
+        "Linking maps use bold type for passing cells. Each map has a cells.csv with names, values and repeated sets.", "",
+        "Panels A and B retain the DRF calls, pathway order, reaction labels and nesting marks from main_init_drf_marked.", "",
+        "| Contrast | Linking / Candidate metabolites | Linking / Candidate columns | Maps | Shared panels |",
         "|---|---:|---:|---|---|",
     ]
     for row in rows:
@@ -126,7 +118,7 @@ def write_index(output, rows):
             f"[Candidate]({path}/candidate/map.png) | "
             f"[Linking]({path}/linking/combined.png) · [Candidate]({path}/candidate/combined.png) |"
         )
-    lines += ["", "[Числа по контрастам](summary.csv)", ""]
+    lines += ["", "[Counts by contrast](summary.csv)", ""]
     (output / "README.md").write_text("\n".join(lines))
 
 

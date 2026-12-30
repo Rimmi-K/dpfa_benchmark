@@ -163,12 +163,12 @@ def main():
 
 
 def report(defs,summary,met):
-    return '\n'.join(['# Benchmark Test 1 — reaction changes: исходный протокол сравнительных метрик','',
-        'DPFA: сохранённые signed Cr и Cr_adj; экспериментальные аналоги рассчитаны исходными формулами. Model Cr_adj использует сохранённый production-фон, MFA Cr_adj — утверждённый ростовой фон. Фон не переоценивается по ограниченной MFA-панели; её медиана не принудительно обнуляется.',
-        'DeltaFBA: signed delta-v модели против signed delta-v MFA, утверждённый corrected Axis1 вариант. GS-DFA: сохранённый signed FC против такого же FC от MFA, исходная ориентация сохранена.',
-        'Нет модулей, нового общего ориентира или пересечения панелей. Исходные метрики audit.metrics, исключения и method-specific панели неизменны. 48 строк = 12 контрастов x (Cr, Cr_adj, delta-v, FC).',
-        'tINIT+pFBA относится к Benchmark Test 1 — state fluxes. scCellFie и paired dFVA не включены в основной Benchmark Test 1 — reaction changes: эквивалентный экспериментальный RAL и gap из точечных MFA не определены. Ранее рассчитанные интервалы dFVA сохранены только как supplement.',
-        'reproducibility_comparison.csv содержит сверку с архивным утверждённым Benchmark Test 1 — reaction changes по всем метрикам. Исходные алгоритмы, параметры и предсказания не изменены.'])+'\n'
+    return '\n'.join(['# Benchmark 1 · Reaction changes', '',
+        'DPFA uses saved signed Cr and Cr_adj. Model Cr_adj uses the production background. MFA Cr_adj uses growth as the background, without recentering on the measured panel.',
+        'ΔFBA uses corrected-growth signed Δv. GS-DFA uses saved signed FC with the original orientation. Each comparison uses the corresponding MFA quantity.',
+        'Original metrics, exclusions and method-specific panels give 48 rows across 12 contrasts and four quantities.',
+        'State fluxes are evaluated separately. Point MFA values cannot supply equivalent scCellFie RAL or paired dFVA gaps. Saved dFVA intervals are supplementary.',
+        'See reproducibility_comparison.csv for metric checks against archived predictions.'])+'\n'
 
 
 if __name__=='__main__':main()

@@ -1,19 +1,17 @@
-# Hypothesis Test 2 — Response to uniform flux rescaling
+# H2 · Uniform flux rescaling
 
-`plot.py` строит график по сохранённой таблице сценариев. `verify.py` сравнивает вычислительные таблицы с архивным снимком. `analyze.py` повторяет синтетический pFBA и исходные оценки путей. Результаты находятся в [hypothesis_test_2](../../results_benchmarking/hypothesis_test_2/).
+`analyze.py` reruns synthetic pFBA and pathway scoring. `plot.py` reads the saved scenarios. `verify.py` checks the resulting tables against the archived snapshot.
 
-График показывает число отобранных путей для r-DPFA и DPFA v1 + ORA при 25%, 50% и 75% в сценариях A и D, показанных в панелях A и B соответственно. Подпись к панели B указывает ранги целевых путей по r-DPFA и условия, при которых DPFA v1 + ORA отбирает пентозофосфатный путь.
+The [figure](../../results_benchmarking/h2/figures/uniform_rescaling.pdf) shows pathway counts for r-DPFA and DPFA v1 + ORA at 25%, 50% and 75% in scenarios A and D. Panel B also reports target ranks and the conditions under which ORA selects the pentose phosphate pathway.
 
-`drf_v1_ora.py` применяет исходный `create_DRF` из `methods/dpfa_v1/` к `fluxes.csv` с порогами 20%, 25%, 50% и 75%. ORA использует фон активных реакций контраста и BH по путям с активной реакцией. Для проверки скрипт воспроизводит исходные числа попаданий, p-value и q-value Current DRF + ORA. `drf_ora_scenarios.csv` содержит долю попаданий ORA среди активных реакций и число отобранных путей. Детали DRF v1 по путям записываются в `drf_v1_pathway_scores.csv`. Сохранённые потоки читаются без повторной оптимизации.
+`drf_v1_ora.py` applies the original `create_DRF` from `methods/dpfa_v1/` to `fluxes.csv` at 20%, 25%, 50% and 75%. ORA uses active reactions in each contrast and BH correction across pathways with active reactions. The script checks current DRF + ORA hits, p-values and q-values without rerunning optimisation. It writes hit fractions and selected counts to `drf_ora_scenarios.csv` and pathway details to `drf_v1_pathway_scores.csv`.
 
-## Scenario D — Controlled G6P branch rerouting
-
-Запуск из корня репозитория
+## Scenario D · Controlled G6P rerouting
 
 ```bash
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_2/scenario_d.py
+python scripts_benchmarking/hypothesis_test_2/scenario_d.py
 ```
 
-Скрипт проверяет два набора ограничений при верхней границе PGI, равной 20% от масштабированного контроля. При фиксации всех обменных потоков, роста и ATPM на масштабированных значениях контроля все пять задач неразрешимы. В варианте с настройками Scenario A масштабируются измеренные обмены глюкозы и ацетата, рост и нижняя граница ATPM. Неизмеренные обмены сохраняют границы модели.
+PGI is capped at 20% of scaled control flux. Fixing every exchange, growth and ATPM at scaled control values makes all five problems infeasible. Scenario A settings scale measured glucose and acetate exchange, growth and the ATPM lower bound. Unmeasured exchanges retain model bounds.
 
-Результаты записываются в `scenario_d_feasibility.csv` (статус, остаток баланса и потоки PGI и G6PDH2r), `scenario_d_fluxes.csv` (потоки до округления), `scenario_d_pathway_scores.csv` (оценки всех путей) и `scenario_d_targets.csv` (два целевых пути). Ранги считаются среди всех путей с определённой оценкой по убыванию Y_dev для r-DPFA и по возрастанию p-value для ORA. Для равных оценок указывается наименьший общий ранг. Отбор ORA основан на q < 0.05 после поправки Бенджамини–Хохберга.
+The script writes `scenario_d_feasibility.csv` (status, balance residual, PGI and G6PDH2r), `scenario_d_fluxes.csv` (unrounded fluxes), `scenario_d_pathway_scores.csv` and `scenario_d_targets.csv`. Rank defined pathways by descending Y_dev or ascending ORA p-value, using the minimum rank for ties. ORA selection requires BH q < 0.05.

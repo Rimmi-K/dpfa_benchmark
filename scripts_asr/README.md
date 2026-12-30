@@ -1,27 +1,19 @@
-# ASR для DPFA
+# DPFA ablation, sensitivity and robustness (ASR)
 
-## Запуск всех девяти тестов
-
-Команда запуска из корня репозитория.
+Run all nine tests from the repository root with the [study inputs](../DATA.md).
 
 ```bash
 snakemake --snakefile scripts_asr/Snakefile --cores 4
 ```
 
-Для отдельного теста добавьте цель, например `MA`. Цели `RR`, `PR` и `MR` используют один расчёт альтернативных pFBA и сохраняют результаты для всех трёх уровней. Путь к Python для расчётов можно задать через `--config analysis_python=/path/to/python`. Настройка `optima_probes` задаёт число линейных проб на состояние, по умолчанию шесть.
+Append a target such as `MA` to run a single test. RR, PR and MR share the same alternative pFBA solutions. Set `--config analysis_python=/path/to/python` to select the interpreter. The default `optima_probes` is six linear objectives per state.
 
-Выходы находятся в [results_asr](../results_asr). Для каждого теста сохраняются сводка и подробная таблица. Для альтернативных pFBA сохраняются также полные векторы и протокол численной проверки. Цель `all` проверяет покрытие контрастов, воспроизведение контрольных точек и совпадение пар решений между уровнями. Она записывает версии и контрольные суммы в `verification.json`.
+Each test writes summary and detailed tables under `results_asr/`. Alternative pFBA runs also save flux vectors and numerical checks. The `all` target checks contrast coverage, baseline values and solution pairs across levels, then writes versions and checksums to `verification.json`.
 
-Базовые классы берутся из [основных результатов DPFA](../results/main_init/). Во всех вариантах ASR для Linking нужны как минимум два прошедших пороги пути с разными непустыми наборами informative DRF. График MA использует текущие измерения H3 из `results_benchmarking/h3/candidate/measured.csv`.
+Baseline classifications come from `results/main_init/`. Linking requires at least two pathways that pass the thresholds and have distinct, nonempty sets of informative DRF reactions. MA uses H3 measurements from `results_benchmarking/h3/candidate/measured.csv`.
 
-## Книга Excel
+## Outputs
 
-[summary.xlsx](../results_asr/summary.xlsx) содержит девять листов, по одному на тест. RR, PR и MR сводят совместные пары pFBA по контрастам. PA включает MAP для мини-абляции Minor из [Benchmark Test 2](../results_benchmarking/b2/controls/). Экспорт использует проверенные CSV из `results_asr` и таблицу MAP из `controls.py`.
-
-```bash
-/opt/miniforge/bin/python scripts_asr/workflow/workbook.py
-```
-
-## Субоптимальная L₁-робастность
-
-Цель `suboptimal_l1` добавляет к PR и MR допуски 1% и 5% к минимуму суммарного модуля потоков при фиксированной оптимальной биомассе. Для каждого допуска используются те же шесть случайных линейных целей. [Результаты, проверка ограничений и команды запуска](../results_asr/optima/l1_sensitivity.md).
+- [ASR figure](../results_asr/figures/matrix.pdf)
+- Run `python scripts_asr/workflow/workbook.py` to export nine sheets to `results_asr/summary.xlsx`. RR, PR and MR summarise paired solutions by contrast. PA includes MAP from the B2 Minor ablation in `controls.py`.
+- The `suboptimal_l1` target repeats PR and MR with total absolute flux up to 1% and 5% above the minimum at optimal biomass. Both tolerances use the same six random linear objectives. See the generated `results_asr/optima/l1_sensitivity.md` for constraint checks.

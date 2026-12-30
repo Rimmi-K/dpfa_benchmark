@@ -1,3 +1,3 @@
-# Дополнительное интервальное покрытие paired dFVA
+# Paired dFVA interval coverage
 
-Сохранённые результаты только на method_available панели, без нового общего пересечения. Интервал [lower_B-upper_A, upper_B-lower_A] с signed mapping; покрытие измеренного delta-v и ширина. Это не собственная сравнительная метрика от точечных MFA, не доверительный интервал и не основной Axis 1B. Никаких новых FVA/loopless/fraction экспериментов.
+The saved analysis uses the `method_available` panel. It reports interval width and coverage of measured Δv after signed mapping of `[lower_B − upper_A, upper_B − lower_A]`. These are feasible ranges. They carry no confidence level and are separate from the primary point estimates. The analysis reuses existing FVA settings and results.

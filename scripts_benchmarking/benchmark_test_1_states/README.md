@@ -1,5 +1,3 @@
-# Benchmark Test 1 — state fluxes
+# Benchmark 1 · State fluxes
 
-`analyze.py` воспроизводит оценки потоков tINIT+pFBA относительно ¹³C-MFA из сохранённых предсказаний. `verify.py` сопоставляет панели, метрики и потоки состояний с ранее утверждёнными результатами. Основной график Benchmark Test 1 собирает цель `benchmark_test_1`.
-
-[Таблицы и графики для потоков состояний](../../results_benchmarking/benchmark_test_1_states/)
+`analyze.py` compares saved tINIT+pFBA state predictions with ¹³C-MFA. Run `verify.py` to check the reaction panels, metrics and fluxes against the original results. The `benchmark_test_1` target builds the [main figure](../../results_benchmarking/b1/figures/main.pdf).

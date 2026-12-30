@@ -1,69 +1,41 @@
-# Hypothesis Test 1 · Reaction-level concordance
+# H1 · Reaction-level concordance
 
-H1 сопоставляет классы DRF, направление изменений и информативность реакций для tINIT+pFBA и ¹³C-MFA в семи контрастах Gerosa и пяти контрастах Ishii. Исходные парные потоки и аудит маппинга взяты из `results_benchmarking/axis1_mfa_two_stage_validation/`.
+H1 compares tINIT+pFBA and ¹³C-MFA classifications across seven Gerosa and five Ishii contrasts. Paired fluxes, orientations, units and mappings come from `results_benchmarking/axis1_mfa_two_stage_validation/`. Each contrast includes direct mappings and chains with equal oriented model fluxes in both states. Composite indicators, divergent chains and missing measurements are excluded.
 
-В каждом контрасте используется общая панель из прямых соответствий и индикаторов цепочек с равными ориентированными потоками в модели в обоих состояниях. Составные индикаторы, расходящиеся цепочки и отсутствующие измерения исключаются. Ориентация и единицы потоков сохранены из аудита. К обеим сторонам применяется классификация DRF с производственным порогом активности.
+## Classification
 
-Фон для ¹³C-MFA равен подписанному расстоянию Канберры между скоростями роста, `C_mu = (mu_condition - mu_control) / (mu_condition + mu_control)`. Для классификации `C_mu` используется как фиксированное значение. Модель использует сохранённую медиану полной сети и её численные границы. [Аудит фона](../../results_benchmarking/hypothesis_test_1/background_audit.csv) показывает оба значения и их разность. При абсолютном допуске 10⁻¹² совпадают 11 из 12 контрастов. В Glucose → Gluconate исходные фоны сохранены раздельно.
+Both sides use the production DRF activity threshold. MFA uses the fixed growth background `C_mu = (mu_condition - mu_control) / (mu_condition + mu_control)`. The model uses the saved network median and numerical bounds. In `background_audit.csv`, 11 of 12 backgrounds agree within 10⁻¹². Glucose → Gluconate retains separate values.
 
-На тепловой карте строки соответствуют типам DRF по ¹³C-MFA, а столбцы — типам по tINIT+pFBA. Каждая ячейка показывает число пар «реакция × контраст». Зелёная рамка выделяет диагональ, где классы совпали. Пары с двумя `Inactive` исключаются, а односторонний `Inactive` учитывается как расхождение.
+For changed continuous MFA fluxes, Expected requires C_mu within `C_r ± 2ε/(|v_control| + |v_condition|)`. This interval describes numerical tolerance only. None of the 159 continuous MFA observations qualify. All five model Expected calls occur in Glucose → Gluconate.
 
-Основная карта суммирует все 12 контрастов Gerosa и Ishii. [Дополнительная фигура](../../results_benchmarking/hypothesis_test_1/supplement/drf_class_confusion_by_contrast.pdf) показывает отдельную матрицу для каждого контраста «контроль → условие». Панели используют общую шкалу абсолютных чисел, пустые ячейки соответствуют нулю. Над каждой панелью указаны число и доля совпадений классов среди оценённых пар этого контраста. [Таблица по контрастам](../../results_benchmarking/hypothesis_test_1/supplement/drf_class_confusion_by_contrast.csv) содержит значения всех ячеек.
+After Unchanged and Expected checks, positive and negative changes at zero background become Major Increased and Minor Decreased, respectively. Reversed, Counter, Major and Minor are informative classes.
 
-Для непрерывных изменений направление означает увеличение или уменьшение модуля потока. Для `Reversed` сравнивается ориентация реверса, для `On` и `Off` — знак активного потока. При `Unchanged` направление отсутствует. Знаменатель отдельной метрики направления включает пары с определённым направлением на обеих сторонах.
-
-Для изменившейся непрерывной реакции ¹³C-MFA класс `Expected` требует попадания фиксированного `C_mu` в численный интервал реакции `C_r ± 2ε/(|v_control| + |v_condition|)`. В текущей панели из 159 непрерывных наблюдений ¹³C-MFA такого попадания нет. У модели пять `Expected`, все в Glucose → Gluconate. Численный интервал задаёт допуск классификатора, а экспериментальная погрешность потоков в него не входит.
-
-В [результатах](../../results_benchmarking/hypothesis_test_1/) доступны матрица `drf_class_confusion_matrix.csv`, исходы по каждой паре в `reaction_level.csv`, счётчики полного согласия по типам в `counts_by_drf_type.csv` и метрики по наборам данных и контрастам в `agreement_summary.csv`. Тепловая карта экспортируется в PNG, SVG и PDF.
-
-В `reaction_level.csv` сначала идут идентификаторы и статус строки, затем классы, направления и признаки согласия. Последние четыре столбца содержат скорректированный Canberra `C_adj` и фон для каждой стороны: `MFA_C_adj`, ростовой фон `MFA_C_mu`, `Model_C_adj` и медиану полной сети `Model_C_tilde`. Фон указан для всего контраста, включая исключённые строки. `C_adj` равен `NA`, если классификация не выполнялась или если реакция относится к `On`, `Off`, `Reversed` или `Inactive`. Исходные потоки, маппинг и проверка цепочек доступны в исходных таблицах.
-
-## Совпадение класса и полное согласие
-
-| Метрика | Правило |
+| Metric | Agreement rule |
 |---|---|
-| `Class_agreement` | Тип DRF одинаков с обеих сторон. Эта метрика соответствует диагонали тепловой карты. |
-| `Joint_agreement` | Совпадают тип DRF и направление. Если направление отсутствует с обеих сторон, достаточно совпадения типа. |
-| `Adjusted_direction_agreement` | Совпадает знак `C_adj` независимо от типа DRF. Сравнение включает пары с числом `C_adj` с обеих сторон. Значения с модулем не более 10⁻⁶ считаются нулём. |
+| `Class_agreement` | Same DRF class. |
+| `Joint_agreement` | Same class and direction, including cases where both directions are undefined. |
+| `Adjusted_direction_agreement` | Same sign of numeric C_adj on both sides. Absolute values up to 10⁻⁶ count as zero. |
 
-Информативность определяется типом DRF. Классы `Reversed`, `Counter`, `Major` и `Minor` информативны, совпадение типа уже гарантирует совпадение этого признака.
+Continuous direction describes the change in flux magnitude. Reversed uses reversal orientation. On and Off use the active flux sign. Unchanged has no direction. Direction alone requires defined values on both sides. The sign of C_adj measures change relative to background.
 
-При фоне, равном нулю, непрерывные изменения выше нуля относятся к `Major Increased`, ниже нуля — к `Minor Decreased`. Сначала применяются правила `Unchanged` и `Expected`. До изменения классификатора 12 пар Ishii с противоположными направлениями попадали в один класс `Counter`. Например, для RF → pgm у реакции `G3P -> 3PG` по ¹³C-MFA теперь `Major Increased`, по модели — `Minor Decreased`. [Таблица расхождений направления](../../results_benchmarking/hypothesis_test_1/direction_disagreements.csv) проверяет такие случаи среди пар с одинаковым типом DRF в текущем расчёте.
+## Permutation test
 
-Знак `C_adj` в численной метрике показывает направление относительно фонового изменения, а суффикс `Increased` или `Decreased` отражает направление изменения модуля потока.
+[permutation_test.py](permutation_test.py) reads `reaction_level.csv`. Within each study it permutes whole model reaction profiles with identical contrast coverage. It rejects draws creating a double Inactive pair among scored rows. Adjusted signs use separate blocks with numeric scores on both sides. This assumes [exchangeability within blocks](https://pmc.ncbi.nlm.nih.gov/articles/PMC4644991/).
 
-## Перестановочный тест
+The test accepts 100,000 permutations with seed 20261209. The [one-sided p-value](https://pubmed.ncbi.nlm.nih.gov/21044043/) is `(1 + draws at or above observed) / (1 + accepted draws)`. Holm correction covers all metrics separately at each level (3 pooled, 6 study and 36 contrast tests). Study and contrast results are exploratory.
 
-Скрипт [permutation_test.py](permutation_test.py) читает `reaction_level.csv` и записывает [итоговую таблицу](../../results_benchmarking/hypothesis_test_1/permutation_test.csv). Основная метрика — `DRF class`. Дополнительные метрики — `Class and direction` и `Adjusted direction`, то есть совпадение знака `C_adj`. Значение `All contrasts` объединяет контрасты указанного набора данных или обоих наборов. `Observed_pct` показывает долю совпадений, `Null_mean_pct` — среднюю долю при перестановках, `Excess_pp` — разницу между ними в процентных пунктах. DRF определяется по паре состояний. Результаты отдельных исследований и контрастов носят исследовательский характер.
+In `permutation_test.csv`, `Observed_pct` and `Null_mean_pct` give observed and mean permuted agreement. `Excess_pp` gives their difference in percentage points. Histograms show the fraction of accepted draws by match count. The orange tail includes ties with the observed count.
 
-Нулевая модель предполагает взаимозаменяемость модельных профилей разных реакций внутри Gerosa или Ishii при одинаковом наборе оценённых контрастов. Скрипт переставляет целый профиль реакции, сохраняя её результаты по всем контрастам вместе. Из каждой перестановки он извлекает результаты для трёх уровней охвата. Если перестановка создаёт пару `Inactive`/`Inactive` среди оценённых строк, она отбрасывается, чтобы сохранить знаменатель. Для знаков `C_adj` блоки строятся отдельно на панели с численными значениями у обеих сторон. Взаимозаменяемость профилей остаётся допущением при интерпретации результатов на метаболической сети. [Блочные перестановки](https://pmc.ncbi.nlm.nih.gov/articles/PMC4644991/)
+## Outputs
 
-Принимается 100 000 перестановок с seed `20261209`. Одностороннее p-значение рассчитывается как `(1 + число перестановок со статистикой не ниже наблюдаемой) / (1 + число принятых перестановок)`. Если таких перестановок нет, минимальное разрешимое p-значение составляет примерно 10⁻⁵. [Расчёт перестановочных p-value](https://pubmed.ncbi.nlm.nih.gov/21044043/)
+[Summary](../../results_benchmarking/h1/agreement_summary.csv) · [Figure](../../results_benchmarking/h1/figures/main.pdf)
 
-`P_Holm` учитывает все метрики внутри соответствующего уровня охвата. При текущей панели это 3 объединённые проверки, 6 проверок по исследованиям и 36 проверок по контрастам. [Поправка Холма](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html)
+The figure covers 204 mapped pairs across 12 contrasts. A shows model class coverage. B shows confirmed model calls with Holm correction across six classes. C shows row percentages and counts by MFA row and model column. Grey rows have no MFA observations. Double Inactive pairs are excluded. Single Inactive calls count as disagreements.
 
-Для основной метрики доступны [общая гистограмма](../../results_benchmarking/hypothesis_test_1/figures/permutation_null_pooled.pdf) и [матрица гистограмм по контрастам](../../results_benchmarking/hypothesis_test_1/supplement/permutation_null_by_contrast.pdf). По оси X показано число совпавших классов, по оси Y — доля принятых перестановок. Тёмная линия отмечает наблюдаемое число совпадений, а оранжевая область — правый хвост, включая значения, равные наблюдаемому. Пустая оранжевая область означает, что в хвост не попало ни одной перестановки. Хвост соответствует одностороннему тесту до поправки Холма. У всех панелей по контрастам одинаковые шкалы.
-
-```bash
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_1/permutation_test.py
-```
-
-Для пересборки H1 целиком, включая перестановочный тест, используйте цель Snakemake.
+D groups disagreements by model class. It uses saved C_adj where defined. For this panel only, On = +1, Off = −1, Reversed = sign(condition flux) and Inactive = 0. The pathway contribution u_r is separate. The script exports four panel tables, PNG and PDF. The workflow also saves per-reaction classifications, backgrounds, class counts, direction disagreements and per-contrast confusion matrices.
 
 ```bash
-/opt/miniforge/envs/snakemake/bin/snakemake -s scripts_benchmarking/Snakefile --cores 1 hypothesis_test_1
+snakemake -s scripts_benchmarking/Snakefile --cores 1 hypothesis_test_1
 ```
 
-[Benchmark Test 1](../../results_benchmarking/benchmark_test_1/) оценивает сами потоки и их изменения на уровне реакций.
-
-## Итоговая фигура
-
-[Фигура A–D](../../results_benchmarking/hypothesis_test_1/figures/experimental_concordance.pdf) использует 204 сопоставленные пары и полную модельную сеть по 12 контрастам. Панель A показывает покрытие каждого модельного класса. Панель B использует долю подтверждённых модельных классификаций и те же 100 000 перестановок, с поправкой Холма по шести классам. В панели C цвет отражает долю от числа пар в строке, а подпись в ячейке показывает абсолютное число пар. Серый фон обозначает строки без наблюдений ¹³C-MFA.
-
-В панели D пары с несовпадающими классами сгруппированы по классу DRF модели. Для `Counter`, `Major`, `Minor`, `Expected` и `Unchanged` используется сохранённый `C_adj`. Классификатор оставляет `C_adj` пустым для `On`, `Off`, `Reversed` и `Inactive`. Для расчёта `D_r` на фигуре используются `On = +1`, `Off = −1`, `Reversed = sign(flux_condition)` и `Inactive = 0`. Эти значения используются только для панели D. Поле `u_r` в DPFA хранит вклад в оценку пути и для панели D не используется.
-
-Скрипт сохраняет PNG и PDF в `figures/`, а четыре таблицы `panel_a_coverage.csv`, `panel_b_concordance.csv`, `panel_c_confusion.csv` и `panel_d_discrepancies.csv` — в каталоге результатов H1.
-
-```bash
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_1/plot_concordance.py
-```
+To rerun individual steps, use `python scripts_benchmarking/hypothesis_test_1/` followed by `analyze.py`, `permutation_test.py` or `plot_concordance.py` as the script path.

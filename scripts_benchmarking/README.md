@@ -1,27 +1,17 @@
-# DPFA Hypothesis Tests и Benchmark Tests
+# DPFA hypothesis tests and benchmarks
 
-| Уровень | Hypothesis Test | Benchmark Test |
+| Level | Hypothesis test | Benchmark |
 |---|---|---|
-| 1 · Реакции | [H1 · Согласие DRF с ¹³C-MFA](hypothesis_test_1/) | [Согласие с экспериментальными потоками](../results_benchmarking/b1/) |
-| 2 · Метаболические пути | [Устойчивость отбора путей при равномерном масштабировании потоков](hypothesis_test_2/) | [Восстановление и ранжирование путей, выделенных авторами экспериментов](benchmark_test_2/) |
-| 3 · Метаболиты | [Отбор метаболитов и согласие с измеренными концентрациями](hypothesis_test_3/) | [Сравнение методов приоритизации метаболитов](benchmark_test_3/) |
+| Reactions | [H1 · DRF agreement with ¹³C-MFA](hypothesis_test_1/) | B1 · [State fluxes](benchmark_test_1_states/) and [reaction changes](benchmark_test_1_changes/) |
+| Pathways | [H2 · Uniform flux rescaling](hypothesis_test_2/) | [B2 · Recovery of author-highlighted pathways](benchmark_test_2/) |
+| Metabolites | [H3 · Selection and measured concentrations](hypothesis_test_3/) | [B3 · Metabolite prioritisation](benchmark_test_3/) |
 
-[Таблицы и графики](../results_benchmarking/).
-
-## Воспроизведение тестов
-
-Запускайте команды из корня проекта. В Snakefile доступны цели `hypothesis_test_1`, `hypothesis_test_2`, `hypothesis_test_3`, `benchmark_test_1`, `benchmark_test_2` и `benchmark_test_3`. Для воспроизведения отдельных графиков и проверок доступны прямые команды.
+With the [study inputs](../DATA.md) available, run a target from the repository root.
 
 ```bash
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_1/analyze.py
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_2/plot.py
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_2/verify.py
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_3/analyze.py
-/opt/miniforge/bin/python scripts_benchmarking/hypothesis_test_3/verify.py
+snakemake -s scripts_benchmarking/Snakefile --cores 1 hypothesis_test_1
 ```
 
-`hypothesis_test_2/analyze.py` повторяет синтетический pFBA и оценки путей.
+Use `hypothesis_test_1` through `hypothesis_test_3` or `benchmark_test_1` through `benchmark_test_3`. Each directory documents the individual scripts. H3 reads the main DPFA classifications. To check them against the underlying scores, run `snakemake -s scripts_benchmarking/Snakefile --cores 1 -F hypothesis_test_3_recalculate`.
 
-[H3](hypothesis_test_3/) читает классы из основных расчётов DPFA. Цель `hypothesis_test_3_recalculate` проверяет их по исходным оценкам. Для повторного запуска используйте `snakemake -s scripts_benchmarking/Snakefile --cores 1 -F hypothesis_test_3_recalculate`.
-
-[Входные таблицы](../inputs/) · [dFVA и scCellFie](comparative_methods/README.md).
+[Selected results](../results_benchmarking/) · [dFVA and scCellFie](comparative_methods/README.md)

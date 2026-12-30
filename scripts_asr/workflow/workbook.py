@@ -125,25 +125,25 @@ def workbook(runs, control, output):
     for sheet in sheets.values():
         sheet.sheet_view.showGridLines = False
 
-    add_table(sheets['RA'], 'RA · Нулевой реакционный фон',
-              'Фон равен нулю. Изменения классов и Jaccard рассчитаны относительно Adaptive.',
+    add_table(sheets['RA'], 'RA · Zero reaction background',
+              'Class changes and Jaccard similarity use Adaptive as the baseline.',
               data['RA'][KEY + REACTION + PATHWAY])
-    add_table(sheets['RS'], 'RS · Численный допуск',
-              'ε = 10⁻⁶ — рабочая точка на сохранённых потоках. Каждый вариант сравнивается с этой точкой.',
+    add_table(sheets['RS'], 'RS · Numerical tolerance',
+              'Each setting is compared with ε = 10⁻⁶ on the saved fluxes.',
               data['RS'].sort_values(KEY + ['epsilon'])[KEY + ['epsilon'] + REACTION + ['n_pathways', 'pathways_jaccard']])
-    add_table(sheets['RR'], 'RR · Поправка по росту',
-              'Экспериментальная скорость роста задаёт фиксированный фон. Сравнение с медианой Adaptive.',
+    add_table(sheets['RR'], 'RR · Growth adjustment',
+              'Compare a fixed background based on measured growth with the Adaptive median.',
               data['RR'][KEY + ['background_baseline', 'background'] + REACTION + ['n_pathways', 'pathways_jaccard']])
 
     rr = optima['RR']
-    add_table(sheets['RR'], 'RR · Альтернативные pFBA',
-              f'Всего пар pFBA — {pair_count}. Доля сменивших класс рассчитана от числа сравнимых реакций в каждой паре.',
+    add_table(sheets['RR'], 'RR · Alternative pFBA solutions',
+              f'Across {pair_count} pFBA pairs, the fraction changing class uses comparable reactions in each pair.',
               optima_summary(rr.assign(rate=rr.n_class_changes / rr.n_reactions_compared), {
                   'Median changed (%)': ('rate', 'median'), 'Max changed (%)': ('rate', 'max'),
                   'Max class changes': ('n_class_changes', 'max'),
               }, rr.n_class_changes.gt(0)))
-    add_table(sheets['PA'], 'PA · Агрегация реакционных вкладов',
-              'Uncentred отбирает исходное число путей с включением ничьих на границе. ORA использует те же Adaptive DRF и BH q < 0,05.',
+    add_table(sheets['PA'], 'PA · Aggregating reaction contributions',
+              'Uncentred retains the original pathway count including cutoff ties. ORA uses Adaptive DRF and BH q < 0.05.',
               data['PA'][KEY + ['variant'] + PATHWAY + ['rank_spearman']])
 
     maps = pd.read_csv(control).query("method == 'r-DPFA without Minor' and reference == 'Inclusive'")
@@ -153,21 +153,21 @@ def workbook(runs, control, output):
                       'MAP_selected_baseline', 'MAP_selected', 'delta_MAP_selected']].copy()
     for col in ('delta_MAP_full', 'delta_MAP_selected'):
         minor_map[col] *= 100
-    add_table(sheets['PA'], 'PA · r-DPFA без вклада Minor',
-              'Benchmark Test 2. Full — полное ранжирование, Selected — отбор при Y_dev ≥ 1. Δ указана в процентных пунктах.',
+    add_table(sheets['PA'], 'PA · r-DPFA without Minor contributions',
+              'Benchmark 2 uses full rankings or pathways selected at Y_dev ≥ 1. Δ is in percentage points.',
               minor_map.rename(columns={'reference': 'Reference', 'MAP_full_baseline': 'MAP Full baseline',
                                         'MAP_full': 'MAP Full no Minor', 'delta_MAP_full': 'Δ Full (pp)',
                                         'MAP_selected_baseline': 'MAP Selected baseline', 'MAP_selected': 'MAP Selected no Minor',
                                         'delta_MAP_selected': 'Δ Selected (pp)'}))
 
     ps = data['PS'].assign(threshold=lambda d: d.variant.str.removeprefix('ydev_').astype(float))
-    add_table(sheets['PS'], 'PS · Порог отбора путей',
-              'Те же баллы Y_dev при шести порогах. Прирост, потери и Jaccard рассчитаны относительно T_Y = 1.',
+    add_table(sheets['PS'], 'PS · Pathway selection threshold',
+              'Six cutoffs use the same Y_dev scores. Gains, losses and Jaccard similarity are relative to T_Y = 1.',
               ps.sort_values(KEY + ['threshold'])[KEY + ['threshold'] + PATHWAY])
 
     pr = optima['PR']
-    add_table(sheets['PR'], 'PR · Устойчивость отбора и рангов на альтернативных pFBA',
-              'Минимумы и максимумы по совместным парам каждого контраста. Spearman ρ использует средние ранги при ничьих.',
+    add_table(sheets['PR'], 'PR · Selection and rank stability across alternative pFBA solutions',
+              'Ranges cover paired solutions per contrast. Spearman ρ uses average ranks for ties.',
               optima_summary(pr, {
                   'Selected min': ('n_pathways', 'min'), 'Selected max': ('n_pathways', 'max'),
                   'Min pathway Jaccard': ('pathways_jaccard', 'min'),
@@ -176,21 +176,21 @@ def workbook(runs, control, output):
     details = read('PR', 'optima_details.csv.gz')
     baseline_selected = details.reference_score.ge(1)
     different = details.n_pairs_selected.ne(details.n_pairs.where(baseline_selected, 0))
-    add_table(sheets['PR'], 'Пути, у которых менялся отбор',
-              'Selected pairs — число пар с Y_dev ≥ 1. Baseline Y_dev — оценка в исходном Adaptive.',
+    add_table(sheets['PR'], 'Pathways with changes in selection',
+              'Selected pairs gives the count of pairs with Y_dev ≥ 1. Baseline Y_dev is the original Adaptive score.',
               details.loc[different, KEY + ['pathway', 'reference_score', 'n_pairs_selected', 'n_pairs']].rename(
                   columns={'pathway': 'Pathway', 'reference_score': 'Baseline Y_dev',
                            'n_pairs_selected': 'Selected pairs'}))
 
-    add_table(sheets['MA'], 'MA · Абляции схемы C',
-              'Каждый вариант меняет один элемент. Reported — итоговый набор, его Jaccard рассчитан относительно исходного Linking.',
+    add_table(sheets['MA'], 'MA · Scheme C ablations',
+              'Each variant changes one component. Jaccard similarity compares the reported set with baseline Linking.',
               data['MA'][KEY + ['variant'] + METABOLITE + ['n_reported', 'reported_jaccard']])
-    add_table(sheets['MS'], 'MS · Пороги |SCC_adj| и f_glob',
-              '30 комбинаций на контраст. Jaccard рассчитан относительно рабочей точки |SCC_adj| = 0,2 и f_glob = 0,077.',
+    add_table(sheets['MS'], 'MS · |SCC_adj| and f_glob thresholds',
+              'Each contrast uses 30 combinations. Jaccard similarity uses |SCC_adj| = 0.2 and f_glob = 0.077 as the baseline.',
               data['MS'][KEY + ['scc_threshold', 'fglob_threshold'] + METABOLITE])
     mr = optima['MR']
-    add_table(sheets['MR'], 'MR · Устойчивость Candidate и Linking на альтернативных pFBA',
-              'Диапазоны по совместным парам каждого контраста. Сравнение ведётся по ID метаболитов с учётом компартмента.',
+    add_table(sheets['MR'], 'MR · Candidate and Linking stability across alternative pFBA solutions',
+              'Ranges cover paired solutions per contrast. Comparisons retain compartment-specific metabolite IDs.',
               optima_summary(mr, {
                   'Candidate min': ('n_candidate', 'min'), 'Candidate max': ('n_candidate', 'max'),
                   'Min Candidate Jaccard': ('candidate_jaccard', 'min'),

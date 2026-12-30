@@ -1,46 +1,34 @@
-# Benchmark Test 2 — Recovery and prioritisation of author-highlighted metabolic pathways
+# Benchmark 2 · Recovery of author-highlighted pathways
 
-`reference.py` импортирует решения из итоговых реестров Gerosa и Ishii и сохраняет публикации, категории свидетельств, DOI и локаторы. Для Gerosa источник состава — `reference_sets.csv` со сверкой по `unique_pairs.csv`. Для Ishii используется `ishii_final_reference/inclusive_reference.csv` со сверкой по флагам включения в `evidence_registry.csv`.
+[Inclusive figure](../../results_benchmarking/b2/inclusive/figures/inclusive.pdf) · [Frequency-filtered figure](../../results_benchmarking/b2/frequency_filtered/figures/frequency_filtered.pdf)
 
-Единственный литературный эталон [Inclusive](../../results_benchmarking/b2/inclusive/reference.csv) включает и пути, выделенные на рисунках по общему правилу. В [frequency_filtered](../../results_benchmarking/b2/frequency_filtered/reference.csv) сохраняются пары, оставшиеся после частотной фильтрации, с исходными ссылками на публикации. [Отдельная тепловая карта](../../results_benchmarking/b2/frequency_filtered/figures/frequency_filtered.pdf) показывает AP и MAP после фильтрации.
+## Reference and scoring
 
-Оценки r-DPFA загружаются из основных расчётов DPFA, оценки остальных методов — из сохранённых таблиц. Результаты Uncentred r-DPFA и соответствующие графики доступны в [архиве](../../archive/2026-12-19/results_benchmarking/_archive/2026-12-05_pre_uncentred_retirement/benchmark_test_2/).
+`reference.py` retains publications, evidence categories, DOIs and source locations. It checks Gerosa `reference_sets.csv` against `unique_pairs.csv` and Ishii `inclusive_reference.csv` against the inclusion flags in `evidence_registry.csv`. The Inclusive reference includes pathways highlighted in figures under the same inclusion rule.
 
-`analyze.py` рассчитывает AP и MAP по Inclusive. В панели A используется полное ранжирование. Для отдельного рисунка Selected-pathway AP используются согласованные критерии методов и Top-10 для Pathway size. Одинаковые баллы образуют блоки. Для Top-10 все равновероятные порядки внутри граничного блока усредняются аналитически. В supplementary Recall@5/10 и AP@10 действует правило целых блоков. AP делится на полное число положительных пар данного эталона. При пустом эталоне AP и Recall получают NA.
+`analyze.py` reads r-DPFA scores from the main analysis and other scores from saved tables. Panel A shows full-ranking average precision (AP) and mean AP (MAP) across nonempty references. Methods are ordered by mean AP across available contrasts. Heatmaps use a 0–1 scale.
 
-DPFA v1 + ORA использует сохранённые потоки r-DPFA и исходный классификатор из `methods/dpfa_v1/`. Фон включает реакции, активные хотя бы в одном условии при пороге активности `1e-6`. Ранжирование учитывает raw p-value по всем 75 путям, включая `p = 1` при отсутствии попаданий. Отбор использует `q < 0,05` после BH по всем 75 путям и требует хотя бы одного попадания. Порог классификатора 20% входит в графики. Пороги 25%, 50% и 75% записываются на отдельных листах книги и в `inclusive/drf_v1_sensitivity/`.
+AP uses all reference positives as the denominator. Empty references give undefined AP and recall. Equal scores form blocks. The separate selected-pathway figure uses method-specific criteria and the top ten for pathway size, averaging over equally likely orders at the cutoff. Supplementary Recall@5/10 and AP@10 use whole blocks.
 
-Панель A показывает Full-ranking AP и MAP по всем непустым эталонам. Дополнительный рисунок Selected-pathway AP строится отдельно. Шкала тепловых карт от 0 до 1. Порядок методов задаёт средний Full-ranking AP по доступным контрастам обеих выборок.
+## Frequency filter
 
-Панель B для Inclusive сравнивает Full-reference MAP (закрашенный маркер) и Frequency-filtered MAP (полый маркер). Для каждого пути считаем число других контрастов Gerosa и Ishii с тем же KEGG ID в исходном эталоне. При k ≥ 6 удаляем путь из эталона данного контраста и из ранжирования каждого метода для этого контраста. Оставшиеся позиции пересчитываются с сохранением ничьих. Путь, отсутствующий в эталоне контраста, остаётся в его ранжировании.
+Panel B compares full (filled) and filtered (open) MAP on the same contrasts. Remove a reference KEGG ID from both the reference and each method's ranking if it appears in at least six other Gerosa or Ishii contrasts. Recompute ranks while preserving ties. Pathways outside the current reference remain in the ranking.
 
-Оба MAP панели B усредняются по одинаковым контрастам. Для Gluconate и Δzwf после фильтрации эталон пуст, поэтому в расчёте остаются шесть контрастов Gerosa и четыре Ishii. [AP по контрастам](../../results_benchmarking/b2/frequency_filtered/per_contrast.csv) содержит также исключённые и оставшиеся KEGG ID. [Парные MAP](../../results_benchmarking/b2/frequency_filtered/dataset_summary.csv) приведены по методам. Те же данные есть в книге Inclusive на листах Frequency ap и Frequency map. Таблицы cross-reference сохранены для дополнительного анализа.
+Gluconate and Δzwf have empty filtered references. Both estimates therefore use six Gerosa and four Ishii contrasts. The workflow saves retained and excluded IDs in `frequency_filtered/per_contrast.csv` and [paired MAP](../../results_benchmarking/b2/frequency_filtered/dataset_summary.csv) in the same directory. The workbook includes both tables and supplementary cross-reference comparisons.
 
-Цель `benchmark_test_2` в [Snakefile](../Snakefile) генерирует CSV, XLSX и графики. Независимый запуск с другим каталогом вывода
+## Controls
 
-```bash
-/opt/miniforge/bin/python scripts_benchmarking/benchmark_test_2/analyze.py --output /tmp/dpfa_benchmark_test_2
-```
+DPFA v1 + ORA uses saved fluxes and the classifier in `methods/dpfa_v1/`. The background includes reactions active in either condition at `1e-6`. Rank all 75 pathways by raw p-value, assigning p = 1 to zero hits. Selection requires at least one hit and BH q < 0.05 across all 75 pathways. Figures use 20%. The workbook and `inclusive/drf_v1_sensitivity/` also report 25%, 50% and 75%.
 
-Для перерисовки по сохранённым CSV можно запустить только построение графиков.
+`controls.py` checks saved Inclusive AP and MAP, then evaluates GS-DFA with upper-tail ORA and r-DPFA without Minor contributions. The manuscript figure includes both GS-DFA variants and uses saved ranks for the filtered ORA estimate.
 
-```bash
-/opt/miniforge/bin/python scripts_benchmarking/benchmark_test_2/plot.py results_benchmarking/b2
-```
+## Run
 
-## Контрольные расчёты
-
-`controls.py` пересчитывает GS-DFA со стандартным upper-tail ORA и r-DPFA без вклада Minor. Сравнение использует Inclusive с проверкой исходных AP и MAP против сохранённых результатов Benchmark Test 2. Итоги и таблицы находятся в [controls](../../results_benchmarking/b2/controls/).
+Use the [Snakemake](../Snakefile) targets `benchmark_test_2` and `benchmark_test_2_controls` or run individual steps from the repository root. Plotting requires the complete output directory.
 
 ```bash
-OPENBLAS_NUM_THREADS=1 /opt/miniforge/bin/python scripts_benchmarking/benchmark_test_2/controls.py
-```
-
-В [Snakefile](../Snakefile) доступна отдельная цель `benchmark_test_2_controls`.
-
-Figure 6 использует эталон Inclusive и показывает обе версии GS-DFA. Команда
-берёт AP и MAP из сохранённых CSV и рассчитывает фильтрованный MAP для upper-tail ORA по сохранённым рангам.
-
-```bash
-/opt/miniforge/bin/python scripts_benchmarking/benchmark_test_2/plot.py results_benchmarking/b2 --literature-output /tmp/dpfa_manuscript_figures
+python scripts_benchmarking/benchmark_test_2/analyze.py --output results_benchmarking/b2
+python scripts_benchmarking/benchmark_test_2/plot.py results_benchmarking/b2
+OPENBLAS_NUM_THREADS=1 python scripts_benchmarking/benchmark_test_2/controls.py
+python scripts_benchmarking/benchmark_test_2/plot.py results_benchmarking/b2 --literature-output /tmp/dpfa_manuscript_figures
 ```

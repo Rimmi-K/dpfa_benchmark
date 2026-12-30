@@ -195,26 +195,23 @@ def write_report(output, ranks, per_contrast, macro):
     available = macro.loc[macro.Panel.eq('available')].set_index('Method').loc[list(METHODS)]
     common = macro.loc[macro.Panel.eq('common')].set_index('Method').loc[list(METHODS)]
     lines = [
-        '# Benchmark 3 · Отбор метаболитов Linking', '',
-        f'Gerosa, {len(panel)} контрастов с глюкозой и {len(measured)} однозначно сопоставленных '
-        f'пар «метаболит × контраст». На доступных панелях каждый метод отбирает '
-        f'{panel.Selected.min()}–{panel.Selected.max()} соединений на контраст. '
-        f'Размер общей панели всех шести методов — {shared.N.sum()}.', '',
-        '| Метод | AP на доступной панели | Случайная AP | Разница AP | AP на общей панели |',
+        '# Benchmark 3 · Linking metabolite selection', '',
+        f'Gerosa includes {len(panel)} glucose contrasts and {len(measured)} unambiguous compound–contrast pairs. '
+        f'Methods select {panel.Selected.min()}–{panel.Selected.max()} compounds per contrast on available panels. '
+        f'The shared panel across six methods contains {shared.N.sum()} pairs.', '',
+        '| Method | Available AP | Random AP | AP gain | Common AP |',
         '|---|---:|---:|---:|---:|',
     ]
     for method, row in available.iterrows():
         lines.append(f'| {METHODS[method]} | {row.Mean_AP:.3f} | {row.Mean_random_AP:.3f} | '
                      f'{row.Mean_AP_gain:+.3f} | {common.loc[method, "Mean_AP"]:.3f} |')
     lines.extend([
-        '', 'В каждом контрасте порядок задаёт измеренный модуль log₂ fold change. Положительные '
-        'метки получают соединения, выбранные методом. Случайная AP — математическое ожидание '
-        'при равновероятном выборе такого же числа соединений из доступной панели метода. '
-        'Приведены средние по контрастам с равными весами.', '',
-        '[Основная фигура](figures/main.pdf) · [Ранги и веса отбора](rankings.csv) · '
-        '[AP по контрастам](metrics_by_contrast.csv) · [Совпадение списков](linking_overlap.csv)', '',
-        'Результаты описательные. Соединения повторяются между контрастами, а контроль общий. '
-        'Охват и обе панели представлены в [сводной таблице](summary_by_method.csv).',
+        '', 'Rank compounds by measured absolute log₂ fold change within each contrast. Selected compounds are positives. '
+        'Random AP is the expected AP for a uniform sample of equal size from the available panel. Each contrast has equal weight.', '',
+        '[Figure](figures/main.pdf) · [Ranks and selection weights](rankings.csv) · '
+        '[AP by contrast](metrics_by_contrast.csv) · [List overlap](linking_overlap.csv)', '',
+        'Results are descriptive because compounds recur and controls are shared. '
+        'See the [summary](summary_by_method.csv) for coverage and both panels.',
     ])
     (output / 'report.md').write_text('\n'.join(lines) + '\n')
 

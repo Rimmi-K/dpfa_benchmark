@@ -39,11 +39,11 @@ def load_main(datasets=("Gerosa", "Ishii"), configs=None):
 
 
 def header(pathways, counts=None):
-    """Graph header for a SUMMARY.md (Russian, as the reports)."""
-    lines = [f"> **Граф: `{MAIN_GRAPH}`** (`data/subsystem_graphs/{MAIN_GRAPH}` = `iJO1366_kegg` + "
+    """Build the graph header for SUMMARY.md."""
+    lines = [f"> **Graph: `{MAIN_GRAPH}`** (`data/subsystem_graphs/{MAIN_GRAPH}` = `iJO1366_kegg` + "
              f"`config/annotation_overrides_kegg.csv`).  ",
-             f"> Чёрный список (из конфига): {', '.join(sorted(MAIN_BLACKLIST))}.  ",
-             f"> Отображаемых путей (вне чёрного списка, |R(P)| ≥ {MIN_REACTIONS}): **{len(pathways)}**."]
+             f"> Configured blacklist: {', '.join(sorted(MAIN_BLACKLIST))}.  ",
+             f"> Displayed pathways (after exclusions, |R(P)| ≥ {MIN_REACTIONS}): **{len(pathways)}**."]
     if counts:
-        lines.append(">  \n> Путей с активными реакциями на сравнение: " + "; ".join(f"{k} {v}" for k, v in counts.items()) + ".")
+        lines.append(">  \n> Pathways with active reactions per contrast: " + "; ".join(f"{k} {v}" for k, v in counts.items()) + ".")
     return "\n".join(lines) + "\n"
