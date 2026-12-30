@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.snakemake/
+*.egg-info/
+archive/
+methods/
+data/
+inputs/
+results/

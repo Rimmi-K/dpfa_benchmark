@@ -1,0 +1,167 @@
+"""Active DPFA Hypothesis Tests and Benchmark Tests."""
+from pathlib import Path
+import json
+
+configfile: str(Path(workflow.basedir)/'snakemake_config.yaml')
+workdir: str(Path(workflow.basedir).parent)
+PY = config['python']
+SB = 'scripts_benchmarking'
+RB = 'results_benchmarking'
+H2_FIGURES = expand(f'{RB}/h2/figures/uniform_rescaling.{{ext}}', ext=['pdf','png','svg'])
+H3_OUTPUTS = [f'{RB}/h3/counts.csv']
+for group in ('candidate', 'linking'):
+    H3_OUTPUTS += expand(f'{RB}/h3/{group}/{{name}}', name=[
+        'continuous.csv', 'fisher.csv', 'measured.csv', 'supplementary.xlsx',
+        'supplementary.verification.json', f'figures/{group}_gerosa_ishii_caption.txt',
+        *[f'figures/{group}_gerosa_ishii.{ext}' for ext in ['png', 'pdf', 'svg']]])
+HYPOTHESIS_1_DIR = f'{RB}/h1'
+HYPOTHESIS_1 = f'{HYPOTHESIS_1_DIR}/verification.json'
+HYPOTHESIS_1_TABLES = expand(f'{HYPOTHESIS_1_DIR}/{{name}}.csv',
+                             name=['reaction_level', 'counts_by_drf_type', 'agreement_summary',
+                                   'drf_class_confusion_matrix', 'background_audit'])
+HYPOTHESIS_1_FIGURES = expand(f'{HYPOTHESIS_1_DIR}/figures/main.{{ext}}', ext=['pdf', 'svg', 'png'])
+HYPOTHESIS_1_SUPPLEMENT = expand(f'{HYPOTHESIS_1_DIR}/supplement/drf_class_confusion_by_contrast.{{ext}}',
+                                 ext=['csv', 'pdf', 'svg', 'png'])
+HYPOTHESIS_1_PERMUTATIONS = f'{HYPOTHESIS_1_DIR}/permutation_test.csv'
+HYPOTHESIS_1_DIRECTION_AUDIT = f'{HYPOTHESIS_1_DIR}/direction_disagreements.csv'
+HYPOTHESIS_1_PERMUTATION_FIGURES = expand(f'{HYPOTHESIS_1_DIR}/{{figure}}.{{ext}}',
+    figure=['figures/permutation_null_pooled', 'supplement/permutation_null_by_contrast'],
+    ext=['pdf', 'svg', 'png'])
+HYPOTHESIS_1_OUTPUTS = [HYPOTHESIS_1, *HYPOTHESIS_1_TABLES, *HYPOTHESIS_1_FIGURES,
+                        *HYPOTHESIS_1_SUPPLEMENT, HYPOTHESIS_1_PERMUTATIONS,
+                        HYPOTHESIS_1_DIRECTION_AUDIT, *HYPOTHESIS_1_PERMUTATION_FIGURES]
+MFA_PANELS = 'inputs/h1'
+HYPOTHESIS_1_BACKGROUNDS = f'{RB}/b1/changes/verification_sources/background_verification.csv'
+BENCHMARK_1 = f'{RB}/b1/supplementary.verification.json'
+BENCHMARK_2 = f'{RB}/b2/verification.json'
+BENCHMARK_3_DIR = f'{RB}/b3'
+BENCHMARK_3_AP_OUTPUTS = expand(f'{BENCHMARK_3_DIR}/{{name}}',
+    name=['verification.json', 'report.md', 'rankings.csv', 'metrics_by_contrast.csv',
+          'summary_by_method.csv', 'linking_overlap.csv', 'figures/main.png',
+          'figures/main.svg', 'figures/main.pdf'])
+BENCHMARK_3_SPEARMAN_FILES = ['spearman_scores.csv', 'spearman_by_contrast.csv', 'spearman_summary.csv',
+                              'figures/spearman.png', 'figures/spearman.pdf']
+BENCHMARK_3_GEROSA_OUTPUTS = expand(f'{BENCHMARK_3_DIR}/{{name}}', name=BENCHMARK_3_SPEARMAN_FILES)
+BENCHMARK_3_ISHII_OUTPUTS = expand(f'{BENCHMARK_3_DIR}/ishii/{{name}}',
+    name=[*BENCHMARK_3_SPEARMAN_FILES, 'scc_denominator_check.csv'])
+BENCHMARK_3_COMBINED_FIGURES = expand(f'{BENCHMARK_3_DIR}/figures/spearman_gerosa_ishii.{{ext}}',
+                                     ext=['pdf', 'png'])
+BENCHMARK_3_OUTPUTS = BENCHMARK_3_GEROSA_OUTPUTS + BENCHMARK_3_ISHII_OUTPUTS + BENCHMARK_3_COMBINED_FIGURES
+def h1_model_drf_paths(wildcards):
+    return sorted(str(p) for p in Path("inputs/main/tinit").glob("*/*/drf.csv"))
+
+rule all:
+    input: HYPOTHESIS_1_OUTPUTS, H2_FIGURES, H3_OUTPUTS, BENCHMARK_1, BENCHMARK_2, BENCHMARK_3_OUTPUTS
+
+rule approved:
+    input: rules.all.input
+
+rule paper_figures:
+    input: HYPOTHESIS_1_OUTPUTS, H2_FIGURES, H3_OUTPUTS, BENCHMARK_1, BENCHMARK_2, BENCHMARK_3_OUTPUTS
+
+rule hypothesis_test_1:
+    input: HYPOTHESIS_1_OUTPUTS
+
+rule evaluate_hypothesis_test_1:
+    input:
+        script=f'{SB}/hypothesis_test_1/analyze.py',
+        classifier='DPFA/utils/flux_utils.py',
+        pairs=f'{MFA_PANELS}/mfa_changes.csv',
+        states=f'{MFA_PANELS}/mfa_states.csv',
+        backgrounds=HYPOTHESIS_1_BACKGROUNDS,
+        model_drf=h1_model_drf_paths,
+    output:
+        verification=HYPOTHESIS_1,
+        tables=HYPOTHESIS_1_TABLES,
+        figures=HYPOTHESIS_1_FIGURES,
+        supplement=HYPOTHESIS_1_SUPPLEMENT,
+    params: directory=HYPOTHESIS_1_DIR
+    shell:
+        '{PY} {input.script:q} --pairs {input.pairs:q} --states {input.states:q} '
+        '--backgrounds {input.backgrounds:q} --output {params.directory:q}'
+
+rule permute_hypothesis_test_1:
+    input:
+        script=f'{SB}/hypothesis_test_1/permutation_test.py',
+        reactions=f'{HYPOTHESIS_1_DIR}/reaction_level.csv',
+    output:
+        summary=HYPOTHESIS_1_PERMUTATIONS,
+        direction_audit=HYPOTHESIS_1_DIRECTION_AUDIT,
+        figures=HYPOTHESIS_1_PERMUTATION_FIGURES,
+    shell:
+        '{PY} {input.script:q} --input {input.reactions:q} --output {output.summary:q} '
+        '--direction-audit {output.direction_audit:q}'
+
+rule hypothesis_test_2:
+    input: H2_FIGURES
+
+rule hypothesis_test_3:
+    input: H3_OUTPUTS
+
+rule hypothesis_test_3_concordance:
+    input:
+        script=f'{SB}/hypothesis_test_3/analyze.py',
+        plot=f'{SB}/hypothesis_test_3/concordance/plot_candidates.py',
+        helper=f'{SB}/final_comparison/supplementary.py',
+        module=f'{SB}/hypothesis_test_3/production.py',
+        contract=f'{SB}/hypothesis_test_3/inputs.json',
+        audit='inputs/h3/feasibility/metabolomics_metabolite_mapping.csv',
+        classes=[f"results/main_init/{c['Dataset'].lower()}/dpfa/{c['Contrast']}/supplementary/metabolites.csv"
+                 for c in json.loads(Path(f'{SB}/hypothesis_test_3/inputs.json').read_text())['contrasts']],
+    output: H3_OUTPUTS
+    shell: '{PY} {input.script:q}'
+
+rule hypothesis_test_3_candidate:
+    input: H3_OUTPUTS
+
+rule benchmark_test_1:
+    input: BENCHMARK_1
+
+rule benchmark_test_2:
+    input: BENCHMARK_2
+
+rule benchmark_test_3:
+    input: BENCHMARK_3_OUTPUTS
+
+rule benchmark_test_3_ishii:
+    input: BENCHMARK_3_ISHII_OUTPUTS
+
+rule benchmark_test_3_ap:
+    input: BENCHMARK_3_AP_OUTPUTS
+
+rule hypothesis_test_2_drf_v1:
+    input:
+        script=f'{SB}/hypothesis_test_2/drf_v1_ora.py',
+        adapter=f'{SB}/drf_v1.py',
+        classifier='methods/dpfa_v1/utils/flux_utils.py',
+        code=sorted(str(p) for p in Path(f'{SB}/hypothesis_test_2/support').glob('*.py')) +
+             [f'{SB}/hypothesis_test_2/analyze.py'],
+        graph=expand('data/subsystem_graphs/iJO1366_main/{file}.csv', file=['nodes', 'edges']),
+        tables=expand(f'{RB}/h2/{{file}}.csv', file=['fluxes', 'scenarios', 'pathway_scores']),
+    output:
+        f'{RB}/h2/drf_ora_scenarios.csv',
+        f'{RB}/h2/drf_v1_pathway_scores.csv',
+    shell: '{PY} {input.script:q}'
+
+rule hypothesis_plot:
+    input:
+        script=f'{SB}/hypothesis_test_2/plot.py',
+        tables=expand(f'{RB}/h2/{{name}}.csv', name=['scenarios','drf_ora_scenarios','scenario_d_targets']),
+    output: H2_FIGURES
+    shell: '{PY} {input.script:q}'
+
+# Explicit reruns of the unchanged hypothesis calculations.
+rule hypothesis_test_2_recalculate:
+    input:
+        script=f'{SB}/hypothesis_test_2/analyze.py',
+        support=sorted(str(p) for p in Path(f'{SB}/hypothesis_test_2/support').glob('*.py')),
+    output: touch('.snakemake/h2/recalculated.done')
+    shell: '{PY} {input.script:q}'
+
+rule hypothesis_test_3_recalculate:
+    input: H3_OUTPUTS
+    shell: '{PY} scripts_benchmarking/hypothesis_test_3/verify.py'
+
+include: 'final_comparison/benchmark_test_1.smk'
+include: 'benchmark_test_2/workflow.smk'
+include: 'benchmark_test_3/workflow.smk'

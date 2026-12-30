@@ -1,0 +1,3 @@
+# Settings of the benchmark workflow (scripts_benchmarking/Snakefile). Method parameters live in config_<dataset>.json.
+python: /opt/miniforge/bin/python     # cobra environment that runs every step
+datasets: [gerosa, ishii]

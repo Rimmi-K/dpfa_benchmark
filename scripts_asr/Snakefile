@@ -1,0 +1,207 @@
+"""Evaluate all nine ASR tests on the Adaptive tINIT comparison panel."""
+from pathlib import Path
+import sys
+
+workdir: str(Path(workflow.basedir).parent)
+sys.path.insert(0, str(Path(workflow.basedir).resolve() / "workflow"))
+
+from inputs import TEST_DIR, CONTRACT, GRAPH, GROWTH, archive_for, case_files, cases, state_paths
+
+PYTHON = config.get("analysis_python", "/opt/miniforge/bin/python")
+PROBES = int(config.get("optima_probes", 6))
+CODE = "scripts_asr/workflow"
+OUT = "results_asr"
+STATIC = ["RA", "RS", "RR", "PA", "PS", "MA", "MS"]
+ROBUST = ["RR", "PR", "MR"]
+MODELS = state_paths()
+GRAPHS = [str(GRAPH / f"{name}.csv") for name in ("nodes", "edges")]
+CONFIGS = sorted({case["config"] for case in cases()})
+CASES = [case_files(case) for case in cases()]
+UTILS = [
+    "DPFA/utils/flux_utils.py", "DPFA/utils/turnover.py", "DPFA/working_values.py",
+    "DPFA/mcdpfa/core.py",
+]
+STATIC_RESULTS = expand(f"{OUT}/{{test}}/summary.csv", test=[TEST_DIR[t] for t in STATIC]) + expand(
+    f"{OUT}/{{test}}/details.csv.gz", test=[TEST_DIR[t] for t in STATIC])
+ROBUST_RESULTS = expand(f"{OUT}/{{test}}/optima_summary.csv", test=[TEST_DIR[t] for t in ROBUST]) + expand(
+    f"{OUT}/{{test}}/optima_details.csv.gz", test=[TEST_DIR[t] for t in ROBUST])
+L1_LEVELS = ["01", "05"]
+L1_PR = expand(f"{OUT}/pathway/robustness/l1_{{level}}_{{table}}", level=L1_LEVELS, table=["summary.csv", "details.csv.gz"])
+L1_MR = expand(f"{OUT}/metabolite/robustness/l1_{{level}}_{{table}}", level=L1_LEVELS, table=["summary.csv", "details.csv.gz"])
+VERIFY = f"{OUT}/verification.json"
+
+rule all:
+    input: VERIFY, L1_PR, L1_MR
+
+rule RA:
+    input: f"{OUT}/reaction/ablation/summary.csv", f"{OUT}/reaction/ablation/details.csv.gz"
+
+rule RS:
+    input: f"{OUT}/reaction/sensitivity/summary.csv", f"{OUT}/reaction/sensitivity/details.csv.gz"
+
+rule RR:
+    input: f"{OUT}/reaction/robustness/summary.csv", f"{OUT}/reaction/robustness/details.csv.gz",
+           f"{OUT}/reaction/robustness/optima_summary.csv", f"{OUT}/reaction/robustness/optima_details.csv.gz"
+
+rule PA:
+    input: f"{OUT}/pathway/ablation/summary.csv", f"{OUT}/pathway/ablation/details.csv.gz"
+
+rule PS:
+    input: f"{OUT}/pathway/sensitivity/summary.csv", f"{OUT}/pathway/sensitivity/details.csv.gz"
+
+rule PR:
+    input: f"{OUT}/pathway/robustness/optima_summary.csv", f"{OUT}/pathway/robustness/optima_details.csv.gz", L1_PR
+
+rule MA:
+    input: f"{OUT}/metabolite/ablation/summary.csv", f"{OUT}/metabolite/ablation/details.csv.gz"
+
+rule MS:
+    input: f"{OUT}/metabolite/sensitivity/summary.csv", f"{OUT}/metabolite/sensitivity/details.csv.gz"
+
+rule MR:
+    input: f"{OUT}/metabolite/robustness/optima_summary.csv", f"{OUT}/metabolite/robustness/optima_details.csv.gz", L1_MR
+
+
+rule suboptimal_l1:
+    input: L1_PR, L1_MR
+
+
+TEST_CODE = {path: test for test, path in TEST_DIR.items()}
+
+def sources(wc):
+    keys = ("summary", "drf", "mc", "classes") if TEST_CODE[wc.test] in {"MA", "MS"} else ("summary", "drf")
+    selected = [str(case[key]) for case in CASES for key in keys]
+    if TEST_CODE[wc.test] in {"MA", "MS"}:
+        selected += MODELS + CONFIGS
+    if TEST_CODE[wc.test] == "RR":
+        selected += sorted(str(p) for p in GROWTH.glob("*_median_vs_biomass.csv"))
+    return selected
+
+
+rule evaluate_asr:
+    input:
+        script=f"{CODE}/evaluate.py",
+        common=f"{CODE}/common.py",
+        input_paths=f"{CODE}/inputs.py",
+        contract=str(CONTRACT),
+        graph=GRAPHS,
+        production=UTILS,
+        sources=sources,
+    output:
+        summary=f"{OUT}/{{test}}/summary.csv",
+        detail=f"{OUT}/{{test}}/details.csv.gz",
+    wildcard_constraints:
+        test="|".join(TEST_DIR[t] for t in STATIC),
+    params: code=lambda wc: TEST_CODE[wc.test],
+    shell:
+        "OPENBLAS_NUM_THREADS=1 PYTHONPATH=. {PYTHON:q} {input.script:q} "
+        "{params.code:q} {output.summary:q} {output.detail:q}"
+
+
+rule alternative_pfba:
+    input:
+        script=f"{CODE}/optima.py",
+        common=f"{CODE}/common.py",
+        input_paths=f"{CODE}/inputs.py",
+        production=UTILS,
+        contract=str(CONTRACT),
+        models=MODELS,
+        archives=sorted(str(p) for model in MODELS if (p := archive_for(model)) is not None and p.is_file()),
+    output:
+        vectors=f"{OUT}/optima/vectors.csv.gz",
+        audit=f"{OUT}/optima/validation.csv",
+    params:
+        probes=PROBES,
+    shell:
+        "OPENBLAS_NUM_THREADS=1 PYTHONPATH=. {PYTHON:q} {input.script:q} "
+        "{output.vectors:q} {output.audit:q} --probes {params.probes}"
+
+
+rule evaluate_alternative_pfba:
+    input:
+        script=f"{CODE}/robustness.py",
+        common=f"{CODE}/common.py",
+        input_paths=f"{CODE}/inputs.py",
+        contract=str(CONTRACT),
+        graph=GRAPHS,
+        production=UTILS,
+        models=MODELS,
+        config=CONFIGS,
+        frozen=[str(case[key]) for case in CASES for key in ("summary", "drf", "classes")],
+        vectors=rules.alternative_pfba.output.vectors,
+    output: ROBUST_RESULTS
+    shell:
+        "OPENBLAS_NUM_THREADS=1 PYTHONPATH=. {PYTHON:q} {input.script:q} {input.vectors:q} {OUT:q}"
+
+
+rule suboptimal_l1_vectors:
+    input:
+        script=f"{CODE}/optima.py",
+        common=f"{CODE}/common.py",
+        input_paths=f"{CODE}/inputs.py",
+        contract=str(CONTRACT),
+        models=MODELS,
+    output:
+        vectors=f"{OUT}/optima/l1_{{level}}/vectors.csv.gz",
+        audit=f"{OUT}/optima/l1_{{level}}/validation.csv",
+    wildcard_constraints:
+        level="01|05",
+    params:
+        relaxation=lambda wc: int(wc.level) / 100,
+    shell:
+        "OPENBLAS_NUM_THREADS=1 PYTHONPATH=. {PYTHON:q} {input.script:q} "
+        "{output.vectors:q} {output.audit:q} --l1-relaxation {params.relaxation}"
+
+
+rule evaluate_suboptimal_l1:
+    input:
+        script=f"{CODE}/robustness.py",
+        common=f"{CODE}/common.py",
+        optima=f"{CODE}/optima.py",
+        input_paths=f"{CODE}/inputs.py",
+        contract=str(CONTRACT),
+        graph=GRAPHS,
+        production=UTILS,
+        models=MODELS,
+        config=CONFIGS,
+        frozen=[str(case[key]) for case in CASES for key in ("summary", "drf", "classes", "mc")],
+        vectors=rules.suboptimal_l1_vectors.output.vectors,
+        audit=rules.suboptimal_l1_vectors.output.audit,
+    output:
+        pr=f"{OUT}/pathway/robustness/l1_{{level}}_summary.csv",
+        pr_detail=f"{OUT}/pathway/robustness/l1_{{level}}_details.csv.gz",
+        mr=f"{OUT}/metabolite/robustness/l1_{{level}}_summary.csv",
+        mr_detail=f"{OUT}/metabolite/robustness/l1_{{level}}_details.csv.gz",
+    wildcard_constraints:
+        level="01|05",
+    params:
+        relaxation=lambda wc: int(wc.level) / 100,
+    shell:
+        "OPENBLAS_NUM_THREADS=1 PYTHONPATH=. {PYTHON:q} {input.script:q} "
+        "{input.vectors:q} {OUT:q} --l1-relaxation {params.relaxation}"
+
+
+rule verify:
+    input:
+        static=STATIC_RESULTS,
+        robust=ROBUST_RESULTS + L1_PR + L1_MR,
+        audit=rules.alternative_pfba.output.audit,
+        vectors=rules.alternative_pfba.output.vectors,
+        script=f"{CODE}/verify.py",
+        common=f"{CODE}/common.py",
+        input_paths=f"{CODE}/inputs.py",
+        contract=str(CONTRACT),
+        models=MODELS,
+        config=CONFIGS,
+        graph=GRAPHS,
+        production=UTILS,
+        workflows=[str(p) for p in (Path(CODE)/"evaluate.py", Path(CODE)/"optima.py", Path(CODE)/"robustness.py",
+                                    Path("scripts_asr/Snakefile"))],
+        frozen=sorted({str(p) for case in CASES for p in case.values()} |
+                                 {str(p) for p in GROWTH.glob("*_median_vs_biomass.csv")}),
+        archives=rules.alternative_pfba.input.archives,
+    output: VERIFY
+    shell:
+        "PYTHONPATH=. {PYTHON:q} {input.script:q} {OUT:q} {output:q} "
+        "--inputs {input.common:q} {input.input_paths:q} {input.contract:q} {input.models:q} {input.config:q} "
+        "{input.graph:q} {input.production:q} {input.workflows:q} {input.frozen:q} {input.archives:q}"
