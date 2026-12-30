@@ -185,10 +185,7 @@ def plot_discrepancies(axis, data):
     panel_title(axis, 'D', 'Quantitative discrepancy of discordant DRF assignments')
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=OUT)
-    args = parser.parse_args()
+def compute_panels(output):
     saved = pd.read_csv(OUT / 'reaction_level.csv', float_precision='round_trip')
     panel = saved.loc[saved.Status.eq('paired')].copy()
     audit = pd.read_csv(OUT / 'background_audit.csv', float_precision='round_trip')
@@ -204,12 +201,35 @@ def main():
     c_table['MFA_class_pairs'] = c.sum(axis=1).reindex(c_table.index, level=0)
     c_table['Row_fraction'] = fractions.stack().reindex(c_table.index)
 
-    args.output.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for stem, data in (
         ('panel_a_coverage', a), ('panel_b_concordance', b),
         ('panel_c_confusion', c_table), ('panel_d_discrepancies', d),
     ):
-        data.to_csv(args.output / f'{stem}.csv', index=data is not d, na_rep='NA', float_format='%.12g')
+        data.to_csv(output / f'{stem}.csv', index=data is not d, na_rep='NA', float_format='%.12g')
+
+    d.to_csv(output / 'panel_d_plot.csv', columns=['Model_DRF_class', 'D_r'], index=False, float_format='%.12g')
+    return a, b, c, fractions, d
+
+
+def load_panels():
+    coverage_table = pd.read_csv(OUT / 'panel_a_coverage.csv', index_col='DRF_class')
+    concordance_table = pd.read_csv(OUT / 'panel_b_concordance.csv', index_col='Model_DRF_class')
+    confusion = pd.read_csv(OUT / 'panel_c_confusion.csv')
+    counts = confusion.pivot(index='MFA_DRF_class', columns='Model_DRF_class', values='Pairs')
+    counts = counts.reindex(index=DRF_TYPES, columns=DRF_TYPES)
+    fractions = counts.div(counts.sum(axis=1).replace(0, np.nan), axis=0)
+    differences = pd.read_csv(OUT / 'panel_d_plot.csv')
+    return coverage_table, concordance_table, counts, fractions, differences
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=OUT)
+    parser.add_argument('--from-tables', action='store_true',
+                        help='Redraw the figure from the published H1 tables without study inputs.')
+    args = parser.parse_args()
+    a, b, c, fractions, d = load_panels() if args.from_tables else compute_panels(args.output)
 
     plt.rcParams.update({
         'font.family': 'DejaVu Sans', 'font.size': 9, 'axes.titlesize': 11,
@@ -224,7 +244,7 @@ def main():
     plot_confusion(axes[1, 0], c, fractions)
     plot_discrepancies(axes[1, 1], d)
     figure_dir = args.output / 'figures'
-    figure_dir.mkdir(exist_ok=True)
+    figure_dir.mkdir(parents=True, exist_ok=True)
     stem = figure_dir / 'experimental_concordance'
     figure.savefig(stem.with_suffix('.png'), dpi=350)
     figure.savefig(stem.with_suffix('.pdf'), metadata={'CreationDate': None, 'ModDate': None})

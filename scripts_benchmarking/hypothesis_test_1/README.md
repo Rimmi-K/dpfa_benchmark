@@ -1,5 +1,15 @@
 # H1 · Reaction-level concordance
 
+[![DRF experimental concordance across 12 contrasts](../../results_benchmarking/h1/figures/experimental_concordance.png)](../../results_benchmarking/h1/figures/experimental_concordance.pdf)
+
+[Four-panel PDF](../../results_benchmarking/h1/figures/experimental_concordance.pdf) · [Plotting script](plot_concordance.py) · [Summary](../../results_benchmarking/h1/agreement_summary.csv)
+
+After [setup](../../README.md), redraw the figure from the published tables without the study inputs.
+
+```bash
+python scripts_benchmarking/hypothesis_test_1/plot_concordance.py --from-tables
+```
+
 H1 compares tINIT+pFBA and ¹³C-MFA classifications across seven Gerosa and five Ishii contrasts. Paired fluxes, orientations, units and mappings come from `results_benchmarking/axis1_mfa_two_stage_validation/`. Each contrast includes direct mappings and chains with equal oriented model fluxes in both states. Composite indicators, divergent chains and missing measurements are excluded.
 
 ## Classification
@@ -28,14 +38,15 @@ In `permutation_test.csv`, `Observed_pct` and `Null_mean_pct` give observed and 
 
 ## Outputs
 
-[Summary](../../results_benchmarking/h1/agreement_summary.csv) · [Figure](../../results_benchmarking/h1/figures/main.pdf)
+[Standalone confusion matrix](../../results_benchmarking/h1/figures/main.pdf)
 
 The figure covers 204 mapped pairs across 12 contrasts. A shows model class coverage. B shows confirmed model calls with Holm correction across six classes. C shows row percentages and counts by MFA row and model column. Grey rows have no MFA observations. Double Inactive pairs are excluded. Single Inactive calls count as disagreements.
 
-D groups disagreements by model class. It uses saved C_adj where defined. For this panel only, On = +1, Off = −1, Reversed = sign(condition flux) and Inactive = 0. The pathway contribution u_r is separate. The script exports four panel tables, PNG and PDF. The workflow also saves per-reaction classifications, backgrounds, class counts, direction disagreements and per-contrast confusion matrices.
+D groups disagreements by model class. It uses saved C_adj where defined. For this panel only, On = +1, Off = −1, Reversed = sign(condition flux) and Inactive = 0. The pathway contribution u_r is separate. The public [plot tables](../../results_benchmarking/h1/) contain coverage, concordance, confusion counts and the model class and discrepancy for each discordant pair.
+
+To recompute H1 from the full study inputs, run both commands from the repository root. The second command recalculates the panel statistics and exports the tables, PNG and PDF.
 
 ```bash
 snakemake -s scripts_benchmarking/Snakefile --cores 1 hypothesis_test_1
+python scripts_benchmarking/hypothesis_test_1/plot_concordance.py
 ```
-
-To rerun individual steps, use `python scripts_benchmarking/hypothesis_test_1/` followed by `analyze.py`, `permutation_test.py` or `plot_concordance.py` as the script path.

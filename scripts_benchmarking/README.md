@@ -14,4 +14,4 @@ snakemake -s scripts_benchmarking/Snakefile --cores 1 hypothesis_test_1
 
 Use `hypothesis_test_1` through `hypothesis_test_3` or `benchmark_test_1` through `benchmark_test_3`. Each directory documents the individual scripts. H3 reads the main DPFA classifications. To check them against the underlying scores, run `snakemake -s scripts_benchmarking/Snakefile --cores 1 -F hypothesis_test_3_recalculate`.
 
-[Selected results](../results_benchmarking/) · [dFVA and scCellFie](comparative_methods/README.md)
+[H1 · Four-panel concordance figure](../results_benchmarking/h1/figures/experimental_concordance.pdf) · [Selected results](../results_benchmarking/) · [dFVA and scCellFie](comparative_methods/README.md)
