@@ -1,0 +1,145 @@
+{
+  "analysis": "H3 uses Candidate and Linking from the main DPFA results",
+  "structural_scope": "union of configured context-specific models; all annotated reactions, regardless of activity",
+  "thresholds": {
+    "Y_dev": 1.0,
+    "abs_SCC_adj": 0.2,
+    "f_glob": 0.077,
+    "pair_class": "graded",
+    "minimum_distinct_informative_DRF_sets_on_passing_paths": 2
+  },
+  "contrasts": [
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Acetate_vs_Glucose",
+      "Condition": "Acetate",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Acetate_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Acetate_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Acetate.json",
+      "tissue": "Ecoli_Gerosa2015_Acetate"
+    },
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Fructose_vs_Glucose",
+      "Condition": "Fructose",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Fructose_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Fructose_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Fructose.json",
+      "tissue": "Ecoli_Gerosa2015_Fructose"
+    },
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Galactose_vs_Glucose",
+      "Condition": "Galactose",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Galactose_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Galactose_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Galactose.json",
+      "tissue": "Ecoli_Gerosa2015_Galactose"
+    },
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Gluconate_vs_Glucose",
+      "Condition": "Gluconate",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Gluconate_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Gluconate_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Gluconate.json",
+      "tissue": "Ecoli_Gerosa2015_Gluconate"
+    },
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Glycerol_vs_Glucose",
+      "Condition": "Glycerol",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Glycerol_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Glycerol_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glycerol.json",
+      "tissue": "Ecoli_Gerosa2015_Glycerol"
+    },
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Pyruvate_vs_Glucose",
+      "Condition": "Pyruvate",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Pyruvate_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Pyruvate_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Pyruvate.json",
+      "tissue": "Ecoli_Gerosa2015_Pyruvate"
+    },
+    {
+      "Dataset": "Gerosa",
+      "Contrast": "Succinate_vs_Glucose",
+      "Condition": "Succinate",
+      "config": "inputs/main/tinit/gerosa.yaml",
+      "summary": "inputs/main/tinit/gerosa/Succinate_vs_Glucose/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/gerosa/Succinate_vs_Glucose/pairs.csv",
+      "control_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json",
+      "experimental_model": "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Succinate.json",
+      "tissue": "Ecoli_Gerosa2015_Succinate"
+    },
+    {
+      "Dataset": "Ishii",
+      "Contrast": "pgi_vs_RF",
+      "Condition": "pgi",
+      "config": "inputs/main/tinit/ishii.yaml",
+      "summary": "inputs/main/tinit/ishii/pgi_vs_RF/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/ishii/pgi_vs_RF/pairs.csv",
+      "control_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_RF.json",
+      "experimental_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_pgi.json",
+      "tissue": "Ecoli_Ishii_pgi"
+    },
+    {
+      "Dataset": "Ishii",
+      "Contrast": "zwf_vs_RF",
+      "Condition": "zwf",
+      "config": "inputs/main/tinit/ishii.yaml",
+      "summary": "inputs/main/tinit/ishii/zwf_vs_RF/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/ishii/zwf_vs_RF/pairs.csv",
+      "control_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_RF.json",
+      "experimental_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_zwf.json",
+      "tissue": "Ecoli_Ishii_zwf"
+    },
+    {
+      "Dataset": "Ishii",
+      "Contrast": "rpe_vs_RF",
+      "Condition": "rpe",
+      "config": "inputs/main/tinit/ishii.yaml",
+      "summary": "inputs/main/tinit/ishii/rpe_vs_RF/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/ishii/rpe_vs_RF/pairs.csv",
+      "control_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_RF.json",
+      "experimental_model": "inputs/main/tinit/ishii/rpe_vs_RF/model.json",
+      "tissue": "Ecoli_Ishii_rpe"
+    },
+    {
+      "Dataset": "Ishii",
+      "Contrast": "pgm_vs_RF",
+      "Condition": "pgm",
+      "config": "inputs/main/tinit/ishii.yaml",
+      "summary": "inputs/main/tinit/ishii/pgm_vs_RF/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/ishii/pgm_vs_RF/pairs.csv",
+      "control_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_RF.json",
+      "experimental_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_pgm.json",
+      "tissue": "Ecoli_Ishii_pgm"
+    },
+    {
+      "Dataset": "Ishii",
+      "Contrast": "WT_0_7_vs_RF",
+      "Condition": "WT_0_7",
+      "config": "inputs/main/tinit/ishii.yaml",
+      "summary": "inputs/main/tinit/ishii/WT_0_7_vs_RF/pathways.csv",
+      "mc_pairs": "inputs/main/tinit/ishii/WT_0_7_vs_RF/pairs.csv",
+      "control_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_RF.json",
+      "experimental_model": "data/Ecoli_ishii/CS_GSMs_tINIT/tinit_WT_0_7.json",
+      "tissue": "Ecoli_Ishii_WT_0_7"
+    }
+  ]
+}

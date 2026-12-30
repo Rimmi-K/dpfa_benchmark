@@ -1,0 +1,13 @@
+Dataset,Contrast,N_metabolites,N_Candidate,N_Linking
+Gerosa,Acetate_vs_Glucose,182,27,9
+Gerosa,Fructose_vs_Glucose,145,23,9
+Gerosa,Galactose_vs_Glucose,168,16,3
+Gerosa,Gluconate_vs_Glucose,54,11,1
+Gerosa,Glycerol_vs_Glucose,347,20,8
+Gerosa,Pyruvate_vs_Glucose,224,33,13
+Gerosa,Succinate_vs_Glucose,164,26,7
+Ishii,pgi_vs_RF,184,31,11
+Ishii,zwf_vs_RF,121,18,6
+Ishii,rpe_vs_RF,121,22,2
+Ishii,pgm_vs_RF,150,24,9
+Ishii,WT_0_7_vs_RF,121,22,7

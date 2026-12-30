@@ -1,0 +1,3 @@
+[submodule "DPFA"]
+	path = DPFA
+	url = https://github.com/Rimmi-K/dpfa_method.git
