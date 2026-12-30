@@ -142,7 +142,7 @@ def summarise_permutations(data, label_pairs, metrics, permutations, seed):
     return rows, histograms
 
 
-def test_agreement(data, permutations, seed):
+def compute_agreement(data, permutations, seed):
     """Evaluate coarse agreement, exact label agreement and agreement of C_adj signs."""
     if permutations <= 0:
         raise ValueError('The number of permutations must be positive')
@@ -280,7 +280,7 @@ def main():
     parser.add_argument('--seed', type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
     data = prepare(pd.read_csv(args.input))
-    table, histograms = test_agreement(data, args.permutations, args.seed)
+    table, histograms = compute_agreement(data, args.permutations, args.seed)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     readable_table(table).to_csv(args.output, index=False, float_format='%.8g')
     plot_null_distributions(table, histograms, args.output.parent)
